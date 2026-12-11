@@ -1,0 +1,235 @@
+/* Personel Yönetim Sistemi - genel stiller */
+:root {
+    --pms-sidebar-bg: #1e293b;
+    --pms-sidebar-hover: #334155;
+    --pms-accent: #2563eb;
+    --pms-body-bg: #f1f5f9;
+}
+
+body {
+    background: var(--pms-body-bg);
+    font-size: .925rem;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---- Kenar menü ---- */
+.sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: var(--pms-sidebar-bg);
+    color: #cbd5e1;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar .brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: 1.2rem 1.25rem;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.sidebar .brand i {
+    font-size: 1.5rem;
+    color: #60a5fa;
+}
+
+.sidebar .menu-title {
+    text-transform: uppercase;
+    font-size: .7rem;
+    letter-spacing: .08em;
+    color: #64748b;
+    padding: 1rem 1.25rem .35rem;
+}
+
+.sidebar .nav-link {
+    color: #cbd5e1;
+    padding: .55rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    border-left: 3px solid transparent;
+}
+
+.sidebar .nav-link:hover {
+    background: var(--pms-sidebar-hover);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background: var(--pms-sidebar-hover);
+    color: #fff;
+    border-left-color: #60a5fa;
+}
+
+/* ---- Üst bar ve içerik ---- */
+.main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.topbar {
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: .8rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h1 {
+    font-size: 1.25rem;
+    margin: 0;
+    font-weight: 600;
+}
+
+.content {
+    padding: 1.5rem;
+}
+
+.card {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+
+.card-header {
+    background: #fff;
+    font-weight: 600;
+}
+
+/* ---- İstatistik kartları ---- */
+.stat-card .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.stat-card .value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-card .label {
+    color: #64748b;
+    font-size: .85rem;
+}
+
+/* ---- Tablolar ---- */
+.table > :not(caption) > * > * {
+    padding: .6rem .75rem;
+}
+
+.table thead th {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #64748b;
+    background: #f8fafc;
+    white-space: nowrap;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: .8rem;
+    flex-shrink: 0;
+}
+
+.avatar.lg {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+}
+
+.dept-level-1 { padding-left: 1.75rem !important; }
+.dept-level-2 { padding-left: 3.5rem !important; }
+.dept-level-3 { padding-left: 5.25rem !important; }
+
+.info-list dt {
+    color: #64748b;
+    font-weight: 500;
+    font-size: .82rem;
+}
+
+.info-list dd {
+    margin-bottom: .75rem;
+}
+
+.timeline {
+    list-style: none;
+    padding-left: 1.25rem;
+    border-left: 2px solid #e2e8f0;
+}
+
+.timeline li {
+    position: relative;
+    margin-bottom: 1.1rem;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.62rem;
+    top: .3rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--pms-accent);
+    border: 2px solid #fff;
+}
+
+.timeline li.past::before {
+    background: #94a3b8;
+}
+
+/* ---- Giriş sayfası ---- */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 410px;
+}
+
+.required::after {
+    content: " *";
+    color: #dc2626;
+}
+
+@media (max-width: 991px) {
+    .sidebar {
+        width: 72px;
+    }
+
+    .sidebar .brand span, .sidebar .nav-link span, .sidebar .menu-title {
+        display: none;
+    }
+}

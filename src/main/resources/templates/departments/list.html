@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Departmanlar', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Departman Ağacı</span>
+            <a th:href="@{/departments/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Departman</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr><th>Departman</th><th>Kod</th><th>Yönetici</th><th class="text-center">Aktif Personel</th><th>Durum</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(nodes)}"><td colspan="6" class="text-center text-muted py-4">Departman tanımlı değil.</td></tr>
+                <tr th:each="n : ${nodes}" th:with="d=${n.department}">
+                    <td th:class="'dept-level-' + ${n.level}">
+                        <i class="bi" th:classappend="${n.level == 0} ? 'bi-building text-primary' : 'bi-arrow-return-right text-muted'"></i>
+                        <span class="fw-semibold" th:text="${d.name}"></span>
+                        <div class="small text-muted" th:if="${d.description}" th:text="${d.description}"></div>
+                    </td>
+                    <td><code th:text="${d.code}"></code></td>
+                    <td>
+                        <a th:if="${d.manager != null}" th:href="@{/employees/{id}(id=${d.manager.id})}" th:text="${d.manager.fullName}"></a>
+                        <span th:if="${d.manager == null}" class="text-muted">-</span>
+                    </td>
+                    <td class="text-center">
+                        <a th:href="@{/employees(departmentId=${d.id})}" class="badge text-bg-primary text-decoration-none" th:text="${n.employeeCount}">0</a>
+                    </td>
+                    <td><span class="badge" th:classappend="${d.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${d.active} ? 'Aktif' : 'Pasif'"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/departments/{id}/edit(id=${d.id})}" class="btn btn-sm btn-outline-secondary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                        <form th:action="@{/departments/{id}/toggle(id=${d.id})}" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-warning" th:title="${d.active} ? 'Pasif yap' : 'Aktif yap'">
+                                <i class="bi" th:classappend="${d.active} ? 'bi-pause-circle' : 'bi-play-circle'"></i></button>
+                        </form>
+                        <form th:action="@{/departments/{id}/delete(id=${d.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Departman silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

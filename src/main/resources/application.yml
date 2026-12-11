@@ -1,0 +1,66 @@
+# =====================================================================
+#  Personel Yönetim Sistemi - Ortak ayarlar
+#  Varsayılan profil "dev" (H2 veritabanı, kurulum gerektirmez).
+#  PostgreSQL ile çalıştırmak için: --spring.profiles.active=prod
+# =====================================================================
+spring:
+  application:
+    name: personnel-management-system
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # Şema Flyway ile yönetilir, Hibernate sadece doğrular
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  packages-to-scan: com.pms.web.api
+
+# ---------------------------------------------------------------------
+#  Uygulamaya özel ayarlar -> com.pms.config.PmsProperties sınıfına
+#  @ConfigurationProperties ile tip güvenli şekilde enjekte edilir.
+# ---------------------------------------------------------------------
+pms:
+  company-name: Örnek Teknoloji A.Ş.
+  hr-email: ik@ornekteknoloji.com.tr
+  storage:
+    upload-dir: ./data/uploads
+  demo-data:
+    enabled: true
+  leave:
+    # 4857 sayılı İş Kanunu md. 53'e göre kıdeme bağlı yıllık izin süreleri
+    annual-tiers:
+      - min-years: 1
+        days: 14
+      - min-years: 5
+        days: 20
+      - min-years: 15
+        days: 26
+    excuse-max-days-per-year: 5
+    marriage-days: 3
+    paternity-days: 5
+    bereavement-days: 3
+    maternity-days: 112

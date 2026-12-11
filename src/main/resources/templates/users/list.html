@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Kullanıcılar', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Sistem Kullanıcıları</span>
+            <a th:href="@{/users/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Kullanıcı</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Kullanıcı Adı</th><th>Rol</th><th>Bağlı Personel</th><th>Son Giriş</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="fw-semibold" th:text="${u.username}"></td>
+                    <td><span class="badge"
+                              th:classappend="${u.role.name() == 'ADMIN'} ? 'text-bg-danger' : (${u.role.name() == 'HR'} ? 'text-bg-primary' : 'text-bg-secondary')"
+                              th:text="${u.role.label}"></span></td>
+                    <td>
+                        <a th:if="${u.employee != null}" th:href="@{/employees/{id}(id=${u.employee.id})}" th:text="${u.employee.fullName}"></a>
+                        <span th:if="${u.employee == null}" class="text-muted">-</span>
+                    </td>
+                    <td class="small" th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd.MM.yyyy HH:mm')} : 'Hiç giriş yapmadı'"></td>
+                    <td><span class="badge" th:classappend="${u.enabled} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${u.enabled} ? 'Aktif' : 'Pasif'"></span></td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#resetModal"
+                                th:data-user-id="${u.id}" th:data-username="${u.username}" title="Parola sıfırla">
+                            <i class="bi bi-key"></i></button>
+                        <form th:action="@{/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-warning" th:title="${u.enabled} ? 'Pasif yap' : 'Aktif yap'">
+                                <i class="bi" th:classappend="${u.enabled} ? 'bi-person-x' : 'bi-person-check'"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Parola sıfırlama penceresi -->
+    <div class="modal fade" id="resetModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" method="post" id="resetForm" th:action="@{/users/0/reset-password}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Parola Sıfırla: <span id="resetUsername"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Yeni Parola</label>
+                    <input type="password" name="newPassword" class="form-control" minlength="6" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const baseUrl = /*[[@{/users/}]]*/ '/users/';
+            document.getElementById('resetModal').addEventListener('show.bs.modal', e => {
+                const button = e.relatedTarget;
+                document.getElementById('resetForm').action = baseUrl + button.dataset.userId + '/reset-password';
+                document.getElementById('resetUsername').textContent = button.dataset.username;
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

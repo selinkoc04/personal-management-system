@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Görevler', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Görev / Pozisyon Tanımları</span>
+            <a th:href="@{/positions/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Görev</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Görev</th><th>Kod</th><th>Departman</th><th class="text-end">Maaş Aralığı (₺)</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(positions)}"><td colspan="6" class="text-center text-muted py-4">Görev tanımlı değil.</td></tr>
+                <tr th:each="p : ${positions}">
+                    <td>
+                        <a th:href="@{/employees(positionId=${p.id})}" class="fw-semibold text-decoration-none" th:text="${p.title}"></a>
+                        <div class="small text-muted" th:if="${p.description}" th:text="${p.description}"></div>
+                    </td>
+                    <td><code th:text="${p.code}"></code></td>
+                    <td th:text="${p.department?.name ?: 'Tüm departmanlar'}"></td>
+                    <td class="text-end text-nowrap">
+                        <span th:text="${p.minSalary != null} ? ${#numbers.formatDecimal(p.minSalary, 1, 'POINT', 0, 'COMMA')} : '-'"></span>
+                        –
+                        <span th:text="${p.maxSalary != null} ? ${#numbers.formatDecimal(p.maxSalary, 1, 'POINT', 0, 'COMMA')} : '-'"></span>
+                    </td>
+                    <td><span class="badge" th:classappend="${p.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${p.active} ? 'Aktif' : 'Pasif'"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/positions/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-secondary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                        <form th:action="@{/positions/{id}/toggle(id=${p.id})}" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-warning" th:title="${p.active} ? 'Pasif yap' : 'Aktif yap'">
+                                <i class="bi" th:classappend="${p.active} ? 'bi-pause-circle' : 'bi-play-circle'"></i></button>
+                        </form>
+                        <form th:action="@{/positions/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Görev silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

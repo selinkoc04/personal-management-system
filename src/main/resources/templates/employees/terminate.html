@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('İşten Ayrılış', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="row">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card border-danger-subtle">
+                <div class="card-header text-danger">
+                    <i class="bi bi-box-arrow-right me-1"></i> <span th:text="${employee.fullName}"></span> - Ayrılış Kaydı
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning small">
+                        <b>Bu işlem sonucunda:</b>
+                        <ul class="mb-0">
+                            <li>Personelin durumu <b>Ayrıldı</b> olarak güncellenir ve güncel görev kaydı kapatılır,</li>
+                            <li>Ayrılış tarihinden sonra başlayan izinleri iptal edilir,</li>
+                            <li>Varsa sistem kullanıcı hesabı pasif yapılır ve İK'ya bildirim gönderilir.</li>
+                        </ul>
+                        <div class="mt-2">Kalan yıllık izin: <b th:text="|${balance.remaining} gün|"></b> (son ücret hesabında dikkate alınız)</div>
+                    </div>
+                    <form th:action="@{/employees/{id}/terminate(id=${employee.id})}" th:object="${terminationForm}" method="post" class="row g-3">
+                        <div class="col-12 alert alert-danger mb-0" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Ayrılış Tarihi</label>
+                            <input type="date" th:field="*{terminationDate}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{terminationDate}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Ayrılış Nedeni</label>
+                            <select th:field="*{reason}" class="form-select" th:errorclass="is-invalid">
+                                <option value="">Seçiniz</option>
+                                <option th:each="r : ${reasons}" th:value="${r}" th:text="${r.label}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{reason}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Açıklama</label>
+                            <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" th:field="*{eligibleForRehire}" class="form-check-input">
+                                <label class="form-check-label" th:for="${#ids.prev('eligibleForRehire')}">Tekrar işe alınabilir</label>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button class="btn btn-danger" onclick="return confirm('Ayrılış kaydı oluşturulsun mu? Bu işlem geri alınamaz.')">
+                                <i class="bi bi-check-lg"></i> Ayrılışı Kaydet</button>
+                            <a th:href="@{/employees/{id}(id=${employee.id})}" class="btn btn-outline-secondary">Vazgeç</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

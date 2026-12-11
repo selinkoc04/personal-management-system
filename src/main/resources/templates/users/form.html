@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Yeni Kullanıcı', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="row"><div class="col-lg-8 col-xl-6">
+        <div class="card"><div class="card-body">
+            <form th:action="@{/users/new}" th:object="${userForm}" method="post" class="row g-3">
+                <div class="col-12 alert alert-danger mb-0" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required">Kullanıcı Adı</label>
+                    <input type="text" th:field="*{username}" class="form-control" th:errorclass="is-invalid" autocomplete="off">
+                    <div class="invalid-feedback" th:errors="*{username}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required">Parola</label>
+                    <input type="password" th:field="*{password}" class="form-control" th:errorclass="is-invalid" autocomplete="new-password">
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required">Rol</label>
+                    <select th:field="*{role}" class="form-select" th:errorclass="is-invalid">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Bağlı Personel</label>
+                    <select th:field="*{employeeId}" class="form-select">
+                        <option value="">(Yok)</option>
+                        <option th:each="e : ${employees}" th:value="${e.id}" th:text="|${e.fullName} (${e.employeeNumber})|"></option>
+                    </select>
+                    <div class="form-text">Personel rolü için zorunludur. Listede sadece hesabı olmayan aktif personel yer alır.</div>
+                </div>
+                <div class="col-12">
+                    <div class="small text-muted">
+                        <b>Roller:</b> Sistem Yöneticisi tüm işlemleri yapar; İnsan Kaynakları kullanıcı yönetimi ve denetim kayıtları
+                        dışındaki işlemleri yapar; Personel sadece kendi bilgilerini görüntüler.
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+                    <a th:href="@{/users}" class="btn btn-outline-secondary">Vazgeç</a>
+                </div>
+            </form>
+        </div></div>
+    </div></div>
+</div>
+</body>
+</html>

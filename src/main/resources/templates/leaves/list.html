@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('İzinler', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="alert alert-warning d-flex align-items-center gap-2" th:unless="${#lists.isEmpty(onLeaveToday)}">
+        <i class="bi bi-calendar2-week"></i>
+        <div>
+            <b th:text="|Bugün izinde (${#lists.size(onLeaveToday)}):|"></b>
+            <span th:each="l, st : ${onLeaveToday}">
+                <a th:href="@{/employees/{id}(id=${l.employee.id})}" th:text="${l.employee.fullName}"></a>
+                <small th:text="|(${l.leaveType.label})|"></small><span th:unless="${st.last}">, </span>
+            </span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>İzin Kayıtları</span>
+            <a th:href="@{/leaves/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni İzin</a>
+        </div>
+        <div class="card-body border-bottom">
+            <form th:action="@{/leaves}" method="get" class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="keyword" class="form-control form-control-sm" placeholder="Personel adı veya sicil no"
+                           th:value="${criteria.keyword}">
+                </div>
+                <div class="col-md-2">
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">Tüm departmanlar</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == criteria.departmentId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="leaveType" class="form-select form-select-sm">
+                        <option value="">Tüm türler</option>
+                        <option th:each="t : ${leaveTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == criteria.leaveType}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">Tüm durumlar</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == criteria.status}"></option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <select name="year" class="form-select form-select-sm">
+                        <option value="">Yıl</option>
+                        <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == criteria.year}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-primary flex-fill"><i class="bi bi-search"></i> Ara</button>
+                    <a th:href="@{/leaves}" class="btn btn-sm btn-outline-secondary" title="Temizle"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Personel</th><th>Departman</th><th>İzin Türü</th><th>Başlangıç</th><th>Bitiş</th><th class="text-center">Gün</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                <tr th:if="${page.empty}"><td colspan="8" class="text-center text-muted py-4">Kayıt bulunamadı.</td></tr>
+                <tr th:each="l : ${page.content}">
+                    <td><div th:replace="~{fragments/components :: employeeName(${l.employee})}"></div></td>
+                    <td th:text="${l.employee.department.name}"></td>
+                    <td>
+                        <span th:text="${l.leaveType.label}"></span>
+                        <div class="small text-muted" th:if="${l.description}" th:text="${l.description}"></div>
+                    </td>
+                    <td th:text="${#temporals.format(l.startDate, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${#temporals.format(l.endDate, 'dd.MM.yyyy')}"></td>
+                    <td class="text-center fw-semibold" th:text="${l.dayCount}"></td>
+                    <td><span th:replace="~{fragments/components :: leaveStatus(${l})}"></span></td>
+                    <td class="text-end">
+                        <form th:if="${l.status.name() == 'ACTIVE'}" th:action="@{/leaves/{id}/cancel(id=${l.id})}" method="post"
+                              onsubmit="return confirm('İzin kaydı iptal edilsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> İptal</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments/components :: pagination(${page})}"></div>
+    </div>
+</div>
+</body>
+</html>

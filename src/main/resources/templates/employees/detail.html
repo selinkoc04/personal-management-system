@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Personel Detayı', ~{::#page-content})}">
+<body>
+<div id="page-content">
+
+    <!-- Üst bilgi kartı -->
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap gap-3 align-items-center">
+            <span class="avatar lg" th:text="${#strings.substring(employee.firstName,0,1) + #strings.substring(employee.lastName,0,1)}">AY</span>
+            <div class="flex-grow-1">
+                <h2 class="h4 mb-1">
+                    <span th:text="${employee.fullName}">Ad Soyad</span>
+                    <span class="badge fs-6 align-middle" th:classappend="${employee.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                          th:text="${employee.status.label}">Aktif</span>
+                </h2>
+                <div class="text-muted">
+                    <span th:text="${employee.position.title}"></span> •
+                    <span th:text="${employee.department.name}"></span> •
+                    Sicil No: <b th:text="${employee.employeeNumber}"></b> •
+                    Kıdem: <b th:text="|${employee.getSeniorityYears(today)} yıl|"></b>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/employees/{id}/edit(id=${employee.id})}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle</a>
+                <th:block th:if="${employee.active}">
+                    <a th:href="@{/employees/{id}/assignment(id=${employee.id})}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-arrow-left-right"></i> Görev Değişikliği</a>
+                    <a th:href="@{/leaves/new(employeeId=${employee.id})}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-calendar-plus"></i> İzin Gir</a>
+                    <a th:href="@{/employees/{id}/terminate(id=${employee.id})}" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> İşten Çıkış</a>
+                </th:block>
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/employees/{id}/delete(id=${employee.id})}" method="post"
+                      onsubmit="return confirm('Personel kaydı arşivlenecek ve listelerden kaldırılacak. Emin misiniz?')">
+                    <button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-0" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-info">Özlük Bilgileri</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-history">Görev Geçmişi</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-leaves">
+            İzinler <span class="badge text-bg-light" th:text="${#lists.size(leaves)}">0</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#documents">
+            Belgeler <span class="badge text-bg-light" th:text="${#lists.size(documents)}">0</span></button></li>
+        <li class="nav-item" th:if="${termination != null}"><button class="nav-link text-danger" data-bs-toggle="tab" data-bs-target="#tab-termination">Ayrılış</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-audit">İşlem Geçmişi</button></li>
+    </ul>
+
+    <div class="tab-content card border-top-0 rounded-top-0">
+        <!-- Özlük -->
+        <div class="tab-pane fade show active card-body" id="tab-info">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="text-primary mb-3">Kimlik</h6>
+                    <dl class="info-list">
+                        <dt>T.C. Kimlik No</dt><dd th:text="${employee.nationalId}"></dd>
+                        <dt>Doğum Tarihi / Yeri</dt>
+                        <dd th:text="|${#temporals.format(employee.birthDate, 'dd.MM.yyyy')} (${employee.getAge(today)} yaş) - ${employee.birthPlace ?: '-'}|"></dd>
+                        <dt>Cinsiyet</dt><dd th:text="${employee.gender.label}"></dd>
+                        <dt>Medeni Durum</dt><dd th:text="${employee.maritalStatus?.label ?: '-'}"></dd>
+                        <dt>Öğrenim</dt>
+                        <dd th:text="|${employee.educationLevel?.label ?: '-'} ${employee.school != null ? '- ' + employee.school : ''}|"></dd>
+                    </dl>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-primary mb-3">İletişim</h6>
+                    <dl class="info-list">
+                        <dt>E-posta</dt><dd><a th:href="'mailto:' + ${employee.email}" th:text="${employee.email}"></a></dd>
+                        <dt>Telefon</dt><dd th:text="${employee.phone ?: '-'}"></dd>
+                        <dt>Adres</dt><dd th:text="|${employee.address ?: '-'} ${employee.city != null ? '/ ' + employee.city : ''}|"></dd>
+                        <dt>Acil Durum Kişisi</dt>
+                        <dd th:text="|${employee.emergencyContactName ?: '-'} ${employee.emergencyContactPhone != null ? '(' + employee.emergencyContactPhone + ')' : ''}|"></dd>
+                    </dl>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-primary mb-3">Çalışma</h6>
+                    <dl class="info-list">
+                        <dt>İşe Giriş Tarihi</dt><dd th:text="${#temporals.format(employee.hireDate, 'dd.MM.yyyy')}"></dd>
+                        <dt>Departman / Görev</dt><dd th:text="|${employee.department.name} / ${employee.position.title}|"></dd>
+                        <dt>Brüt Maaş</dt>
+                        <dd th:text="${employee.salary != null} ? ${#numbers.formatDecimal(employee.salary, 1, 'POINT', 2, 'COMMA')} + ' ₺' : '-'"></dd>
+                    </dl>
+                    <div class="card bg-light border-0">
+                        <div class="card-body py-2">
+                            <div class="small text-muted mb-1" th:text="|${balance.year} Yıllık İzin Durumu|"></div>
+                            <div class="d-flex justify-content-between small">
+                                <span>Hak: <b th:text="${balance.entitlement}"></b></span>
+                                <span>Kullanılan: <b th:text="${balance.used}"></b></span>
+                                <span>Kalan: <b class="text-success" th:text="${balance.remaining}"></b></span>
+                            </div>
+                            <div class="progress mt-1" style="height: 6px">
+                                <div class="progress-bar" th:style="'width:' + ${balance.usagePercent} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Görev geçmişi -->
+        <div class="tab-pane fade card-body" id="tab-history">
+            <ul class="timeline mb-0">
+                <li th:each="h : ${history}" th:classappend="${!h.current} ? 'past'">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <div>
+                            <span class="badge text-bg-primary" th:text="${h.changeType.label}"></span>
+                            <b th:text="${h.position.title}"></b> - <span th:text="${h.department.name}"></span>
+                            <span class="badge text-bg-success" th:if="${h.current}">Güncel</span>
+                        </div>
+                        <small class="text-muted"
+                               th:text="|${#temporals.format(h.startDate, 'dd.MM.yyyy')} - ${h.endDate != null ? #temporals.format(h.endDate, 'dd.MM.yyyy') : 'devam ediyor'}|"></small>
+                    </div>
+                    <div class="small text-muted">
+                        <span th:if="${h.salary != null}" th:text="'Maaş: ' + ${#numbers.formatDecimal(h.salary, 1, 'POINT', 2, 'COMMA')} + ' ₺'"></span>
+                        <span th:if="${h.note}" th:text="' • ' + ${h.note}"></span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- İzinler -->
+        <div class="tab-pane fade" id="tab-leaves">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Tür</th><th>Başlangıç</th><th>Bitiş</th><th>Gün</th><th>Açıklama</th><th>Durum</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(leaves)}"><td colspan="6" class="text-center text-muted py-3">İzin kaydı yok.</td></tr>
+                    <tr th:each="l : ${leaves}">
+                        <td th:text="${l.leaveType.label}"></td>
+                        <td th:text="${#temporals.format(l.startDate, 'dd.MM.yyyy')}"></td>
+                        <td th:text="${#temporals.format(l.endDate, 'dd.MM.yyyy')}"></td>
+                        <td th:text="${l.dayCount}"></td>
+                        <td class="small" th:text="${l.description}"></td>
+                        <td><span th:replace="~{fragments/components :: leaveStatus(${l})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Belgeler -->
+        <div class="tab-pane fade card-body" id="documents">
+            <form th:action="@{/employees/{id}/documents(id=${employee.id})}" th:object="${uploadForm}"
+                  method="post" enctype="multipart/form-data" class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <select th:field="*{documentType}" class="form-select form-select-sm" required>
+                        <option value="">Belge türü</option>
+                        <option th:each="t : ${documentTypes}" th:value="${t}" th:text="${t.label}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" th:field="*{title}" class="form-control form-control-sm" placeholder="Belge başlığı" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="file" name="file" class="form-control form-control-sm" required
+                           accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-sm btn-primary w-100"><i class="bi bi-upload"></i> Yükle</button>
+                </div>
+                <div class="col-12 form-text">İzin verilen türler: PDF, resim, Word, Excel, metin. En fazla 10 MB.</div>
+            </form>
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Tür</th><th>Başlık</th><th>Dosya</th><th>Boyut</th><th>Yüklenme</th><th></th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(documents)}"><td colspan="6" class="text-center text-muted py-3">Belge yüklenmemiş.</td></tr>
+                <tr th:each="d : ${documents}">
+                    <td><span class="badge text-bg-light" th:text="${d.documentType.label}"></span></td>
+                    <td th:text="${d.title}"></td>
+                    <td class="small" th:text="${d.originalFileName}"></td>
+                    <td class="small" th:text="${d.readableSize}"></td>
+                    <td class="small" th:text="${#temporals.format(d.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/documents/{id}/download(id=${d.id})}" class="btn btn-sm btn-outline-secondary" title="İndir"><i class="bi bi-download"></i></a>
+                        <form th:action="@{/documents/{id}/delete(id=${d.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Belge silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Ayrılış -->
+        <div class="tab-pane fade card-body" id="tab-termination" th:if="${termination != null}">
+            <dl class="info-list row mb-0">
+                <div class="col-md-3"><dt>Ayrılış Tarihi</dt><dd th:text="${#temporals.format(termination.terminationDate, 'dd.MM.yyyy')}"></dd></div>
+                <div class="col-md-3"><dt>Ayrılış Nedeni</dt><dd th:text="${termination.reason.label}"></dd></div>
+                <div class="col-md-3"><dt>Tekrar İşe Alınabilir</dt><dd th:text="${termination.eligibleForRehire} ? 'Evet' : 'Hayır'"></dd></div>
+                <div class="col-md-3"><dt>Hizmet Süresi</dt><dd th:text="|${employee.getSeniorityYears(termination.terminationDate)} yıl|"></dd></div>
+                <div class="col-12"><dt>Açıklama</dt><dd th:text="${termination.description ?: '-'}"></dd></div>
+            </dl>
+        </div>
+
+        <!-- Denetim -->
+        <div class="tab-pane fade" id="tab-audit">
+            <table class="table mb-0 small">
+                <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>İşlem</th><th>Açıklama</th></tr></thead>
+                <tbody>
+                <tr th:each="log : ${auditLogs}">
+                    <td class="text-nowrap" th:text="${#temporals.format(log.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td th:text="${log.username}"></td>
+                    <td th:text="${log.action.label}"></td>
+                    <td th:text="${log.description}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // URL'de #documents varsa (belge yükleme sonrası) ilgili sekmeyi aç
+        document.addEventListener('DOMContentLoaded', () => {
+            if (location.hash === '#documents') {
+                bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#documents"]')).show();
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

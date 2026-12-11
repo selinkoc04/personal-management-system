@@ -1,0 +1,22 @@
+# Üretim profili: PostgreSQL + SMTP e-posta
+# Değerler ortam değişkenleriyle verilebilir (ör. DB_URL, DB_USERNAME, DB_PASSWORD, MAIL_HOST)
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pmsdb}
+    username: ${DB_USERNAME:pms}
+    password: ${DB_PASSWORD:pms}
+  thymeleaf:
+    cache: true
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+pms:
+  demo-data:
+    enabled: ${DEMO_DATA:false}
+
+logging:
+  level:
+    com.pms: INFO

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Sayfalama: page = Spring Data Page nesnesi. pageBaseUrl GlobalControllerAdvice'tan gelir. */-->
+<div th:fragment="pagination(page)" class="d-flex justify-content-between align-items-center px-3 py-2 border-top"
+     th:if="${page.totalElements > 0}">
+    <small class="text-muted"
+           th:text="|${page.number * page.size + 1} - ${page.number * page.size + page.numberOfElements} / toplam ${page.totalElements} kayıt|">
+    </small>
+    <ul class="pagination pagination-sm mb-0" th:if="${page.totalPages > 1}">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="@{${pageBaseUrl}(page=${page.number - 1})}">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link" th:href="@{${pageBaseUrl}(page=${i})}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="@{${pageBaseUrl}(page=${page.number + 1})}">&raquo;</a>
+        </li>
+    </ul>
+</div>
+
+<!--/* Personel adı + baş harf avatarı */-->
+<div th:fragment="employeeName(employee)" class="d-flex align-items-center gap-2">
+    <span class="avatar" th:text="${#strings.substring(employee.firstName,0,1) + #strings.substring(employee.lastName,0,1)}">AY</span>
+    <div>
+        <a th:href="@{/employees/{id}(id=${employee.id})}" class="fw-semibold text-decoration-none text-body"
+           th:text="${employee.fullName}">Ad Soyad</a>
+        <div class="small text-muted" th:text="${employee.employeeNumber}">P2026-0001</div>
+    </div>
+</div>
+
+<!--/* İzin türü rozeti */-->
+<span th:fragment="leaveStatus(leave)" class="badge"
+      th:classappend="${leave.status.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-secondary'"
+      th:text="${leave.status.label}">Geçerli</span>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Test profili: her test çalıştırmasında sıfırdan oluşan bellek içi H2 veritabanı
+spring:
+  datasource:
+    url: jdbc:h2:mem:pmstest;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+pms:
+  storage:
+    upload-dir: ./target/test-uploads
+  demo-data:
+    enabled: false

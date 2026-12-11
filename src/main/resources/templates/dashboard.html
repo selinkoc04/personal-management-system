@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Ana Sayfa', ~{::#page-content})}">
+<body>
+<div id="page-content">
+
+    <!-- Özet kartları -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl">
+            <div class="card stat-card h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <div class="icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+                <div><div class="value" th:text="${stats.activeEmployeeCount}">0</div><div class="label">Aktif Personel</div></div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl">
+            <div class="card stat-card h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <div class="icon bg-info-subtle text-info"><i class="bi bi-diagram-3"></i></div>
+                <div><div class="value" th:text="${stats.departmentCount}">0</div><div class="label">Aktif Departman</div></div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl">
+            <div class="card stat-card h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <div class="icon bg-warning-subtle text-warning"><i class="bi bi-calendar2-week"></i></div>
+                <div><div class="value" th:text="${stats.onLeaveTodayCount}">0</div><div class="label">Bugün İzinde</div></div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl">
+            <div class="card stat-card h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <div class="icon bg-success-subtle text-success"><i class="bi bi-person-plus"></i></div>
+                <div><div class="value" th:text="${stats.hiresThisYear}">0</div><div class="label">Bu Yıl İşe Giriş</div></div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl">
+            <div class="card stat-card h-100"><div class="card-body d-flex gap-3 align-items-center">
+                <div class="icon bg-danger-subtle text-danger"><i class="bi bi-person-dash"></i></div>
+                <div><div class="value" th:text="${stats.terminationsThisYear}">0</div><div class="label">Bu Yıl Ayrılış</div></div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Grafikler -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header">Son 12 Ay: İşe Giriş ve Ayrılışlar</div>
+                <div class="card-body"><canvas id="monthlyChart" height="130"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">Departmanlara Göre Aktif Personel</div>
+                <div class="card-body"><canvas id="departmentChart" height="190"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <span>Bugün İzinde Olanlar</span>
+                    <a th:href="@{/leaves}" class="small">Tümü</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item text-muted small" th:if="${#lists.isEmpty(stats.onLeaveToday)}">Bugün izinde personel yok.</li>
+                    <li class="list-group-item" th:each="l : ${stats.onLeaveToday}">
+                        <div class="d-flex justify-content-between">
+                            <div th:replace="~{fragments/components :: employeeName(${l.employee})}"></div>
+                            <div class="text-end small">
+                                <div class="badge text-bg-warning" th:text="${l.leaveType.label}">Yıllık</div>
+                                <div class="text-muted" th:text="|${#temporals.format(l.endDate, 'dd.MM')} tarihine kadar|"></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">Bu Yıl İzin Kullanımı (gün)</div>
+                <div class="card-body">
+                    <canvas id="leaveChart" height="220" th:unless="${#maps.isEmpty(stats.leaveDaysByType)}"></canvas>
+                    <p class="text-muted small" th:if="${#maps.isEmpty(stats.leaveDaysByType)}">Bu yıl izin kaydı yok.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-cake2 me-1"></i> Yaklaşan Doğum Günleri</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item text-muted small" th:if="${#lists.isEmpty(stats.upcomingBirthdays)}">Önümüzdeki 30 günde doğum günü yok.</li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="e : ${stats.upcomingBirthdays}">
+                        <div th:replace="~{fragments/components :: employeeName(${e})}"></div>
+                        <span class="badge text-bg-light" th:text="${#temporals.format(e.birthDate, 'dd MMMM')}">01 Ocak</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <span>Son İşlemler</span>
+                    <a th:href="@{/audit-logs}" class="small" sec:authorize="hasRole('ADMIN')">Tümü</a>
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item" th:each="log : ${recentLogs}">
+                        <div th:text="${log.description}">açıklama</div>
+                        <div class="text-muted" th:text="|${log.username} • ${#temporals.format(log.createdAt, 'dd.MM.yyyy HH:mm')}|"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const palette = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+
+            new Chart(document.getElementById('monthlyChart'), {
+                type: 'bar',
+                data: {
+                    labels: /*[[${stats.monthLabels}]]*/ [],
+                    datasets: [
+                        {label: 'İşe Giriş', data: /*[[${stats.monthlyHires}]]*/ [], backgroundColor: '#16a34a'},
+                        {label: 'Ayrılış', data: /*[[${stats.monthlyTerminations}]]*/ [], backgroundColor: '#dc2626'}
+                    ]
+                },
+                options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+            });
+
+            const departments = /*[[${stats.employeesByDepartment}]]*/ {};
+            new Chart(document.getElementById('departmentChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(departments),
+                    datasets: [{data: Object.values(departments), backgroundColor: palette}]
+                },
+                options: {plugins: {legend: {position: 'right'}}}
+            });
+
+            const leaveCanvas = document.getElementById('leaveChart');
+            if (leaveCanvas) {
+                const leaves = /*[[${stats.leaveDaysByType}]]*/ {};
+                new Chart(leaveCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(leaves),
+                        datasets: [{label: 'Gün', data: Object.values(leaves), backgroundColor: palette}]
+                    },
+                    options: {indexAxis: 'y', plugins: {legend: {display: false}},
+                        scales: {x: {beginAtZero: true, ticks: {precision: 0}}}}
+                });
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

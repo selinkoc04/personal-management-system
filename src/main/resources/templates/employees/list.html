@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Personel', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Personel Listesi</span>
+            <a th:href="@{/employees/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Personel</a>
+        </div>
+        <div class="card-body border-bottom">
+            <form th:action="@{/employees}" method="get" class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="keyword" class="form-control form-control-sm"
+                           placeholder="Ad, soyad, sicil no, e-posta veya T.C. no" th:value="${criteria.keyword}">
+                </div>
+                <div class="col-md-2">
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">Tüm departmanlar</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                                th:selected="${d.id == criteria.departmentId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="positionId" class="form-select form-select-sm">
+                        <option value="">Tüm görevler</option>
+                        <option th:each="p : ${positions}" th:value="${p.id}" th:text="${p.title}"
+                                th:selected="${p.id == criteria.positionId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">Tüm durumlar</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                th:selected="${s == criteria.status}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-primary flex-fill"><i class="bi bi-search"></i> Ara</button>
+                    <a th:href="@{/employees}" class="btn btn-sm btn-outline-secondary" title="Temizle"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Personel</th>
+                    <th>Departman</th>
+                    <th>Görev</th>
+                    <th>E-posta / Telefon</th>
+                    <th>İşe Giriş</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${page.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">Kriterlere uygun personel bulunamadı.</td>
+                </tr>
+                <tr th:each="e : ${page.content}">
+                    <td><div th:replace="~{fragments/components :: employeeName(${e})}"></div></td>
+                    <td th:text="${e.department.name}"></td>
+                    <td th:text="${e.position.title}"></td>
+                    <td class="small">
+                        <div th:text="${e.email}"></div>
+                        <div class="text-muted" th:text="${e.phone}"></div>
+                    </td>
+                    <td th:text="${#temporals.format(e.hireDate, 'dd.MM.yyyy')}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${e.status.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${e.status.label}"></span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/employees/{id}(id=${e.id})}" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{fragments/components :: pagination(${page})}"></div>
+    </div>
+</div>
+</body>
+</html>

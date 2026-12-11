@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giriş | Personel Yönetim Sistemi</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.2/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-card card shadow-lg border-0">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-people-fill text-primary" style="font-size: 3rem"></i>
+                <h1 class="h4 mt-2 mb-1">Personel Yönetim Sistemi</h1>
+                <p class="text-muted small mb-0">Devam etmek için giriş yapınız</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-triangle me-1"></i>Kullanıcı adı veya parola hatalı ya da hesap pasif.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2 small">
+                <i class="bi bi-check-circle me-1"></i>Oturum kapatıldı.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Kullanıcı Adı</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" id="username" name="username" class="form-control" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Parola</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                        <input type="password" id="password" name="password" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+            </form>
+
+            <div class="mt-4 p-3 bg-light rounded small">
+                <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Demo hesaplar</div>
+                <div><code>admin</code> / <code>admin123</code> - Sistem Yöneticisi</div>
+                <div><code>ik</code> / <code>ik12345</code> - İnsan Kaynakları</div>
+                <div><code>personel</code> / <code>personel123</code> - Personel</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${departmentForm.id == null} ? 'Yeni Departman' : 'Departman Düzenle', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="row"><div class="col-lg-8 col-xl-6">
+        <div class="card"><div class="card-body">
+            <form th:action="@{/departments/save}" th:object="${departmentForm}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}">
+                <div class="col-12 alert alert-danger mb-0" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label required">Kod</label>
+                    <input type="text" th:field="*{code}" class="form-control text-uppercase" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{code}"></div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label required">Departman Adı</label>
+                    <input type="text" th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Üst Departman</label>
+                    <select th:field="*{parentId}" class="form-select">
+                        <option value="">(Yok - en üst seviye)</option>
+                        <option th:each="n : ${nodes}" th:value="${n.department.id}"
+                                th:text="${#strings.repeat('— ', n.level) + n.department.name}"
+                                th:disabled="${n.department.id == departmentForm.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Departman Yöneticisi</label>
+                    <select th:field="*{managerId}" class="form-select">
+                        <option value="">(Atanmamış)</option>
+                        <option th:each="e : ${employees}" th:value="${e.id}" th:text="|${e.fullName} (${e.position.title})|"></option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Açıklama</label>
+                    <textarea th:field="*{description}" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+                    <a th:href="@{/departments}" class="btn btn-outline-secondary">Vazgeç</a>
+                </div>
+            </form>
+        </div></div>
+    </div></div>
+</div>
+</body>
+</html>

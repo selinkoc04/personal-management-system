@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Görev Değişikliği', ~{::#page-content})}">
+<body>
+<div id="page-content">
+    <div class="row">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <span th:text="${employee.fullName}"></span>
+                    <small class="text-muted fw-normal" th:text="|— mevcut: ${employee.position.title} / ${employee.department.name}|"></small>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/employees/{id}/assignment(id=${employee.id})}" th:object="${assignmentForm}" method="post" class="row g-3">
+                        <div class="col-12 alert alert-danger mb-0" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Değişiklik Türü</label>
+                            <select th:field="*{changeType}" class="form-select" th:errorclass="is-invalid">
+                                <option value="">Seçiniz</option>
+                                <option th:each="t : ${changeTypes}" th:value="${t}" th:text="${t.label}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{changeType}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Geçerlilik Tarihi</label>
+                            <input type="date" th:field="*{effectiveDate}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{effectiveDate}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Yeni Departman</label>
+                            <select th:field="*{departmentId}" class="form-select" th:errorclass="is-invalid">
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Yeni Görev</label>
+                            <select th:field="*{positionId}" class="form-select" th:errorclass="is-invalid">
+                                <option th:each="p : ${positions}" th:value="${p.id}" th:text="${p.title}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Yeni Brüt Maaş (₺)</label>
+                            <input type="number" step="0.01" min="0" th:field="*{salary}" class="form-control" th:errorclass="is-invalid">
+                            <div class="form-text">Boş bırakılırsa mevcut maaş korunur.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Not</label>
+                            <textarea th:field="*{note}" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+                            <a th:href="@{/employees/{id}(id=${employee.id})}" class="btn btn-outline-secondary">Vazgeç</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
