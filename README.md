@@ -124,12 +124,12 @@ Temel isterlere ek olarak projeye aşağıdaki özellikler eklenmiştir:
 10. **Soft delete**: Silinen personel kaydı veritabanından kaldırılmaz, arşivlenir. Böylece geçmiş izin ve ayrılış verileri korunur.
 11. **Ayrılış otomasyonu**: Ayrılış kaydedildiğinde güncel görev kaydı kapatılır, ileri tarihli izinler iptal edilir, departman yöneticiliği kaldırılır, kullanıcı hesabı pasifleştirilir ve İK'ya bildirim gider.
 12. **Bildirimler**: İşe giriş, izin kaydı ve ayrılışta e-posta/log bildirimi. Geliştirme ortamında sahte e-posta (konsola yazılır), üretimde SMTP kullanılır.
-13. **REST API ve Swagger dokümantasyonu**: Personel, departman, görev ve izin verilerine JSON erişimi (HTTP Basic). Hatalar RFC 7807 (Problem Details) biçiminde döner.
+13. **REST API ve Swagger dokümantasyonu**: Personel, departman, görev ve izin verilerine JSON erişimi (HTTP Basic). Personel ekleme, güncelleme, görev değişikliği, işten ayrılış ve silme (sadece ADMIN) işlemleri API üzerinden de yapılabilir. Hatalar RFC 7807 (Problem Details) biçiminde döner.
 14. **T.C. Kimlik No doğrulaması**: Resmi algoritmaya göre kontrol eden özel bir Bean Validation anotasyonu (`@TcKimlikNo`).
 15. **İş kuralı doğrulamaları**: Benzersiz T.C. Kimlik No ve e-posta, maaşın görev maaş aralığında olması, pasif departmana veya göreve atama yapılamaması, personeli olan departmanın silinememesi.
 16. **Kullanıcı yönetimi ve profil**: Yönetici kullanıcı oluşturabilir, hesabı pasif yapabilir ve parola sıfırlayabilir. Her kullanıcı kendi profilini görüp parolasını değiştirebilir. Son giriş zamanı tutulur.
 17. **Çift veritabanı desteği**: Aynı kod H2 ve PostgreSQL ile çalışır. Geçiş profil değiştirerek yapılır.
-18. **Otomatik testler**: 36 birim ve entegrasyon testi (bkz. [Testler](#testler)).
+18. **Otomatik testler**: 38 birim ve entegrasyon testi (bkz. [Testler](#testler)).
 
 ---
 
